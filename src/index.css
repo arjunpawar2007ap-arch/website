@@ -1,12 +1,86 @@
 @import "tailwindcss";
 
-html {
-  scroll-behavior: smooth;
+:root {
+  --cols: 12; --gap: 24px; --margin: 72px;
+  --fs-display: clamp(2.5rem, 0.5rem + 7.5vw, 8rem);
+  --fs-title: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
+  --fs-body: 1.125rem;
+  --fs-small: 0.875rem;
+  --page: #0a0807; --text: #f4eee8; --soft: #b3a79d; --line: #332a24; --accent: #ff9d42;
+  --dur: 150ms; --ease: cubic-bezier(.2,.8,.2,1);
+}
+@media (max-width: 767px) { :root { --cols: 4; --margin: 20px; } }
+@theme inline {
+  --color-page: var(--page); --color-soft: var(--soft); --color-line: var(--line); --color-accent: var(--accent);
+}
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--page); color: var(--text); font-size: var(--fs-body); line-height: 1.5; overflow-x: hidden; }
+::selection { background: var(--text); color: var(--page); }
+
+@layer components {
+  .grid12 { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: var(--gap); padding-inline: var(--margin); align-content: center; }
+  .display { font-size: var(--fs-display); line-height: 1.05; letter-spacing: -0.025em; font-weight: 800; }
+  .title { font-size: var(--fs-title); line-height: 1.15; letter-spacing: -0.015em; }
+  .body { font-size: var(--fs-body); }
+  .small { font-size: var(--fs-small); }
+  .measure, p { max-width: 60ch; }
+
+  .btn, .link { transition: color var(--dur) var(--ease), background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), transform var(--dur) var(--ease); cursor: pointer; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 24px; min-height: 48px; border: 1px solid var(--line); border-radius: 8px; font-size: var(--fs-small); font-weight: 700; }
+  .link { color: var(--soft); }
+  .btn-main { background: var(--accent); border-color: var(--accent); color: var(--page); }
+  .chip[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+  .arrow { transition: transform var(--dur) var(--ease); }
+  @media (hover: hover) {
+    .link:hover { color: var(--text); text-decoration: underline; }
+    .btn:hover { border-color: var(--soft); }
+    .btn-main:hover { background: color-mix(in srgb, var(--accent), white 20%); }
+    .btn:hover .arrow { transform: translate(2px, -2px); }
+  }
+  .btn:active, .link:active { transform: scale(.97); transition-duration: 0ms; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 }
 
-body {
-  margin: 0;
-  padding: 0;
-  background-color: #07090e;
-  overflow-x: hidden;
+.letter, .rise { animation: reveal 300ms var(--ease) both; }
+.letter { display: inline-block; }
+@keyframes reveal { from { opacity: 0; transform: translateY(0.3em); filter: blur(4px); } }
+@media (prefers-reduced-motion: reduce) {
+  .letter, .rise { animation: none; }
+  html { scroll-behavior: auto; }
+  .btn, .link, .arrow { transition: none; }
 }
+
+.fan { grid-column: 1 / -1; height: 16rem; margin-top: 48px; min-width: 0; }
+@media (min-width: 1280px) {
+  .fan { grid-column: 9 / -1; grid-row: 1 / span 3; align-self: center; height: 26rem; margin-top: 0; }
+}
+
+.hero { position: relative; isolation: isolate; align-content: end; padding-block: 96px; }
+.hole { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.hero .display { line-height: .98; letter-spacing: -.04em; }
+.accent-word { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-style: italic; font-weight: 400; color: var(--accent); }
+.hero p { text-shadow: 0 0 24px var(--page), 0 0 8px var(--page); }
+
+main { overflow: visible !important; }
+.story { height: 220svh; }
+.stage { position: sticky; top: 0; height: 100svh; isolation: isolate; touch-action: pan-y; cursor: grab; }
+.stage:active { cursor: grabbing; }
+.stage .hole { z-index: -1; }
+.hero { position: absolute; inset: 0; }
+.hero p { text-shadow: 0 0 12px var(--page); }
+.scene-a { opacity: calc(1 - var(--p, 0) * 2.2); }
+.scene-b { opacity: calc(var(--p, 0) * 3 - 1.5); visibility: hidden; }
+.story[data-later="true"] .scene-a { visibility: hidden; }
+.story[data-later="true"] .scene-b { visibility: visible; }
+@media (prefers-reduced-motion: reduce) {
+  .story, .stage { height: auto; position: relative; }
+  .stage .hole { height: 100svh; }
+  .hero { position: relative; min-height: 100svh; }
+  .scene-b { opacity: 1; visibility: visible !important; min-height: 0; }
+  .story .scene-a { visibility: visible; opacity: 1; }
+}
+
+.hole { position: fixed; inset: 0; height: 100lvh; z-index: 0; }
+section h2, section h3, section h4, section p, section li { text-shadow: 0 0 12px var(--page); }
+.hero h1 { text-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .hole { position: absolute; height: 100svh; } }

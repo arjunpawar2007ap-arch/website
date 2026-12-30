@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import Scene3D from './components/Scene3D';
+import BlackHole from './components/BlackHole';
+import GridOverlay from './components/GridOverlay';
 import { 
   Terminal, 
   ArrowUpRight, 
@@ -57,9 +58,9 @@ function TypewriterText({ text = "Arjun Pawar" }) {
   }, [currentText, isDeleting, text]);
 
   return (
-    <span className="bg-cyan-900 text-white mx-1">
+    <span className="mx-1">
       {currentText}
-      <span className="inline-block w-[2px] h-[1em] ml-[1px] align-middle bg-cyan-400 animate-pulse" />
+      <span className="inline-block w-[2px] h-[1em] align-middle bg-current" />
     </span>
   );
 }
@@ -145,6 +146,17 @@ const SKILL_DOMAINS = [
   }
 ];
 
+function Letters() {
+  let i = 0;
+  return "Where Mathematics, Hardware & Code Converge.".split(' ').map((word, w) => (
+    <React.Fragment key={w}>
+      <span className={`inline-block whitespace-nowrap ${word === 'Converge.' ? 'accent-word' : ''}`}>
+        {[...word].map((c, k) => <span key={k} className="letter" style={{ animationDelay: `${i++ * 18}ms` }}>{c}</span>)}
+      </span>{' '}
+    </React.Fragment>
+  ));
+}
+
 export default function App() {
   const [selectedFilter, setSelectedFilter] = useState('all');
 
@@ -153,106 +165,96 @@ export default function App() {
     : PROJECTS.filter(p => p.category === selectedFilter);
 
   return (
-    <main id="portfolio-container" className="relative bg-[#07090e] text-slate-100 min-h-screen selection:bg-cyan-500 selection:text-black">
-      <Scene3D />
+    <main id="portfolio-container" className="relative bg-page min-h-screen ">
+      {import.meta.env.DEV && <GridOverlay />}
+      <BlackHole />
 
-      <header className="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-6 md:px-12 py-4 backdrop-blur-md border-b border-slate-800/60 bg-[#07090e]/60">
-        <div className="flex items-center gap-2 font-mono font-bold text-sm md:text-base tracking-wider text-cyan-400">
-          <Terminal className="w-4 h-4 text-cyan-400" />
-          <span>ARJUN_PAWAR<span className="animate-pulse">_</span></span>
+      <header className="grid12 fixed top-0 left-0 w-full z-50 items-center py-4 gap-y-2 bg-page border-b border-line">
+        <div className="col-span-full md:col-span-4 flex items-center gap-2 small font-bold">
+          <Terminal className="w-4 h-4" />
+          <span>ARJUN_PAWAR<span className="text-accent">_</span></span>
         </div>
-        <nav className="flex items-center gap-4 md:gap-7 font-mono text-xs md:text-sm">
-          <a href="#about" className="text-slate-400 hover:text-cyan-400 transition-colors">/about</a>
-          <a href="#experience" className="text-slate-400 hover:text-cyan-400 transition-colors">/experience</a>
-          <a href="#systems" className="text-slate-400 hover:text-cyan-400 transition-colors">/systems</a>
-          <a href="#projects" className="text-slate-400 hover:text-cyan-400 transition-colors">/deployments</a>
-          <a href="#contact" className="text-slate-400 hover:text-cyan-400 transition-colors">/contact</a>
+        <nav className="col-span-full md:col-span-8 flex flex-wrap md:justify-end gap-x-4 gap-y-1 small">
+          <a href="#about" className="link">/about</a>
+          <a href="#experience" className="link">/experience</a>
+          <a href="#systems" className="link">/systems</a>
+          <a href="#projects" className="link">/deployments</a>
+          <a href="#contact" className="link">/contact</a>
         </nav>
       </header>
 
-      <section id="about" className="relative z-10 min-h-screen flex flex-col justify-center px-6 md:px-20 max-w-4xl">
-        <h1 className="text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight leading-[1.05] mb-6">
-          Where Mathematics, <br />
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-indigo-400 to-purple-400">
-            Hardware & Code Converge.
-          </span>
-        </h1>
-
-        <p className="text-base sm:text-lg md:text-xl text-slate-300 font-light leading-relaxed mb-6 max-w-2xl">
-          I'm <TypewriterText text="Arjun Pawar" />.<br />
-          Second year undergraduate obsessed with electronics, robotics, and quantitative systems. I like to take up challenging stuff, and spend my time tinkering and learning new things.
-        </p>
-
-        <div className="flex flex-wrap gap-4">
-          <a
-            href="#projects"
-            className="px-6 py-3 rounded-xl bg-cyan-500 text-black font-semibold hover:bg-cyan-400 transition-all flex items-center gap-2 shadow-lg shadow-cyan-500/20 text-sm"
-          >
-            Explore Projects <ArrowUpRight className="w-4 h-4" />
-          </a>
-          <a
-            href="https://github.com/arjunpawar2007ap-arch"
-            target="_blank"
-            rel="noreferrer"
-            className="px-6 py-3 rounded-xl border border-slate-800 bg-slate-950/70 hover:border-slate-600 hover:bg-slate-900 transition-all flex items-center gap-2 text-sm text-slate-200"
-          >
-            <GithubIcon className="w-4 h-4" /> GitHub Repository
-          </a>
+      <section id="about" className="relative z-10">
+        <div className="story">
+          <div className="stage">
+        <div className="hero scene-a grid12">
+                    <h1 className="display col-span-full" aria-label="Where Mathematics, Hardware & Code Converge.">
+            <span aria-hidden="true"><Letters /></span>
+          </h1>
+          <p className="rise col-span-full md:col-span-6 mt-6 text-soft" style={{ animationDelay: '750ms' }}>
+            Second year undergraduate obsessed with electronics, robotics, and quantitative systems.
+          </p>
+          <div className="rise col-start-1 col-span-full mt-12" style={{ animationDelay: '900ms' }}>
+            <a href="#projects" className="btn btn-main">Explore Projects <ArrowUpRight className="arrow w-4 h-4" /></a>
+          </div>
+        </div>
+            <div className="hero scene-b grid12">
+          <p className="col-span-full md:col-span-6 measure">
+            I'm <TypewriterText text="Arjun Pawar" />.<br />
+            I like to take up challenging stuff, and spend my time tinkering and learning new things.
+          </p>
+          <a href="https://github.com/arjunpawar2007ap-arch" target="_blank" rel="noreferrer" className="link col-span-full justify-self-start mt-6">GitHub Repository</a>
+            </div>
+          </div>
         </div>
       </section>
 
-  
-      <section id="experience" className="relative z-10 min-h-screen flex flex-col justify-center px-6 md:px-20 py-24">
-        <div className="max-w-3xl">
-          <div className="inline-flex items-center gap-2 text-cyan-400 font-mono text-xs uppercase tracking-wider mb-2">
+      <section id="experience" className="grid12 relative z-10 min-h-screen content-center py-24">
+        <div className="col-span-full md:col-span-8">
+          <div className="inline-flex items-center gap-2 small mb-2">
             <Briefcase className="w-4 h-4" /> Experience & Research
           </div>
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">Roles & Initiatives</h2>
-          <p className="text-slate-400 mb-10 text-sm md:text-base leading-relaxed">
+          <h2 className="title font-bold mb-4">Roles & Initiatives</h2>
+          <p className="text-soft mb-12 small body">
             Academic research, open-source initiatives, and engineering teams.
           </p>
 
-          <div className="relative border-l border-slate-800 ml-3 space-y-8">
+          <div className="relative  ml-3 space-y-12">
             {EXPERIENCES.map((exp, idx) => (
-              <div key={idx} className="relative pl-7 group">
-                
-                <div className="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-slate-950 border-2 border-cyan-500/80 group-hover:border-cyan-400 group-hover:scale-110 transition-all">
-                  <div className="w-1.5 h-1.5 rounded-full bg-cyan-400 mx-auto mt-[3px]" />
-                </div>
+              <div key={idx} className="group">
 
-                <div className="p-6 rounded-2xl border border-slate-800/80 bg-[#0c1017]/85 backdrop-blur-md hover:border-cyan-500/40 hover:shadow-xl hover:shadow-cyan-500/5 transition-all">
+                <div className="p-6 rounded-2xl border border-line hover:border-soft transition-all">
                   <div className="flex flex-wrap justify-between items-start gap-2 mb-2">
                     <div>
-                      <h3 className="text-lg font-bold text-white group-hover:text-cyan-300 transition-colors">
+                      <h3 className="body font-bold transition-colors">
                         {exp.role}
                       </h3>
-                      <div className="flex items-center gap-2 text-sm text-indigo-300 font-medium mt-0.5">
-                        <Building2 className="w-3.5 h-3.5 text-indigo-400" />
+                      <div className="flex items-center gap-2 small font-bold mt-1">
+                        <Building2 className="w-3.5 h-3.5" />
                         {exp.org}
                       </div>
                     </div>
 
                     <div className="flex flex-col sm:items-end gap-1">
                       {exp.badge && (
-                        <span className="font-mono text-[11px] px-2 py-0.5 rounded border border-cyan-500/30 bg-cyan-500/10 text-cyan-300 w-max">
+                        <span className="small px-2 py-1 rounded border border-line w-max">
                           {exp.badge}
                         </span>
                       )}
-                      <span className="flex items-center gap-1 font-mono text-xs text-slate-400">
-                        <Calendar className="w-3 h-3 text-slate-500" />
+                      <span className="flex items-center gap-1 small text-soft">
+                        <Calendar className="w-3 h-3 text-soft" />
                         {exp.period}
                       </span>
                     </div>
                   </div>
 
-                  <p className="text-slate-300 text-sm leading-relaxed mt-3 mb-4">
+                  <p className="small mt-4 mb-4">
                     {exp.detail}
                   </p>
 
                   {exp.tags && (
-                    <div className="flex flex-wrap gap-1.5 pt-3 border-t border-slate-800/60">
+                    <div className="flex flex-wrap gap-2 pt-4 border-t border-line">
                       {exp.tags.map((tag, tIdx) => (
-                        <span key={tIdx} className="text-[11px] font-mono text-slate-400 bg-slate-900 px-2.5 py-0.5 rounded border border-slate-800/50">
+                        <span key={tIdx} className="small text-soft px-2 py-1 rounded border border-line">
                           #{tag}
                         </span>
                       ))}
@@ -266,27 +268,27 @@ export default function App() {
       </section>
 
      
-      <section id="systems" className="relative z-10 min-h-screen flex flex-col justify-center items-end px-6 md:px-20 py-20">
-        <div className="max-w-xl w-full flex flex-col items-end text-right">
-          <div className="inline-flex items-center gap-2 text-cyan-400 font-mono text-xs uppercase tracking-wider mb-2">
+      <section id="systems" className="grid12 relative z-10 min-h-screen content-center py-24">
+        <div className="col-span-full md:col-start-7 md:col-span-6">
+          <div className="inline-flex items-center gap-2 small mb-2">
             <span>Engineering Tooling</span>
             <Activity className="w-4 h-4" />
           </div>
-          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-white">Technical Repertoire</h2>
-          <p className="text-slate-400 mb-8 text-sm md:text-base leading-relaxed">
+          <h2 className="title font-bold mb-4">Technical Repertoire</h2>
+          <p className="text-soft mb-8 small body">
             First-principles numerical methods, discrete time-domain simulation frameworks, CAD suites, and machine learning pipelines.
           </p>
 
           <div className="grid grid-cols-1 gap-4 w-full">
             {SKILL_DOMAINS.map((domain, index) => (
-              <div key={index} className="p-5 rounded-2xl border border-slate-800/80 bg-slate-950/70 backdrop-blur-md flex flex-col items-end">
-                <h3 className="text-sm font-semibold text-indigo-300 font-mono mb-3 flex items-center gap-2">
+              <div key={index} className="p-6 rounded-2xl border border-line flex flex-col">
+                <h3 className="small font-bold mb-4 flex items-center gap-2">
                   <span>{domain.category}</span>
-                  <Sparkles className="w-4 h-4 text-cyan-400" />
+                  <Sparkles className="w-4 h-4" />
                 </h3>
-                <div className="flex flex-wrap justify-end gap-2">
+                <div className="flex flex-wrap gap-2">
                   {domain.items.map((item, idx) => (
-                    <span key={idx} className="px-2.5 py-1 rounded-md text-xs font-mono bg-slate-900 border border-slate-800/80 text-slate-300">
+                    <span key={idx} className="px-2 py-1 rounded-md small border border-line">
                       {item}
                     </span>
                   ))}
@@ -298,16 +300,16 @@ export default function App() {
       </section>
 
 
-      <section id="projects" className="relative z-10 min-h-screen flex flex-col justify-center px-6 md:px-20 py-24">
-        <div className="flex flex-col md:flex-row md:justify-between md:items-end w-full mb-10 gap-6">
+      <section id="projects" className="grid12 relative z-10 min-h-screen content-center py-24">
+        <div className="col-span-full flex flex-col md:flex-row md:justify-between md:items-end mb-12 gap-6">
           <div>
-            <div className="inline-flex items-center gap-2 text-indigo-400 font-mono text-xs uppercase tracking-wider mb-2">
+            <div className="inline-flex items-center gap-2 small mb-2">
               <Code2 className="w-4 h-4" /> Direct First-Principles Code
             </div>
-            <h2 className="text-3xl md:text-4xl font-bold">Featured Projects</h2>
+            <h2 className="title font-bold">Featured Projects</h2>
           </div>
 
-          <div className="flex flex-wrap gap-2 font-mono text-xs">
+          <div className="flex flex-wrap gap-2 small">
             {[
               { label: 'All', val: 'all' },
               { label: 'Physics', val: 'physics' },
@@ -317,11 +319,8 @@ export default function App() {
               <button
                 key={filter.val}
                 onClick={() => setSelectedFilter(filter.val)}
-                className={`px-3.5 py-1.5 rounded-lg border transition-all ${
-                  selectedFilter === filter.val
-                    ? 'border-cyan-500/80 bg-cyan-500/20 text-cyan-300 font-semibold'
-                    : 'border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700 hover:text-slate-200'
-                }`}
+                aria-pressed={selectedFilter === filter.val}
+                className="btn chip"
               >
                 {filter.label}
               </button>
@@ -329,45 +328,45 @@ export default function App() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-5xl w-full mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 col-span-full">
           {filteredProjects.map((proj, idx) => {
             const IconComponent = proj.icon;
             return (
               <div
                 key={idx}
-                className="p-6 rounded-2xl border border-slate-800/80 bg-[#0c1017]/85 backdrop-blur-md flex flex-col justify-between hover:border-cyan-500/50 hover:shadow-2xl hover:shadow-cyan-500/10 transition-all group"
+                className="p-6 rounded-2xl border border-line flex flex-col justify-between hover:border-soft transition-all group"
               >
                 <div>
                   <div className="flex justify-between items-start mb-4">
-                    <div className="p-2.5 rounded-xl bg-slate-900 border border-slate-800 group-hover:border-cyan-500/40 text-cyan-400 transition-colors">
+                    <div className="p-2 rounded-xl border border-line hover:border-soft transition-colors">
                       <IconComponent className="w-5 h-5" />
                     </div>
                     <a 
                       href={proj.link} 
                       target="_blank" 
                       rel="noreferrer" 
-                      className="text-slate-400 hover:text-white transition-colors p-1"
+                      className="text-soft transition-colors p-1"
                       title="View GitHub Repository"
                     >
                       <GithubIcon className="w-4 h-4" />
                     </a>
                   </div>
 
-                  <div className="text-[11px] font-mono text-indigo-400 font-medium mb-1 uppercase tracking-wider">
+                  <div className="small font-bold mb-1">
                     {proj.tag}
                   </div>
 
-                  <h3 className="text-base font-bold text-white group-hover:text-cyan-400 transition-colors mb-2 leading-snug">
+                  <h3 className="body font-bold transition-colors mb-2">
                     {proj.name}
                   </h3>
 
-                  <p className="text-slate-400 text-xs leading-relaxed mb-6">
+                  <p className="text-soft small mb-6">
                     {proj.desc}
                   </p>
                 </div>
 
-                <div className="pt-3 border-t border-slate-800/60">
-                  <span className="inline-block font-mono text-[11px] px-2.5 py-1 rounded bg-slate-900/90 border border-slate-800 text-slate-300">
+                <div className="pt-4 border-t border-line">
+                  <span className="inline-block small px-2 py-1 rounded border border-line">
                     {proj.specs}
                   </span>
                 </div>
@@ -378,17 +377,17 @@ export default function App() {
       </section>
 
   
-      <section id="contact" className="relative z-10 min-h-screen flex flex-col justify-center items-center px-6 text-center">
-        <div className="max-w-xl w-full p-8 md:p-12 rounded-3xl border border-slate-800 bg-[#090d14]/80 backdrop-blur-xl shadow-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-cyan-500/30 bg-cyan-500/10 text-cyan-400 font-mono text-xs mb-4">
+      <section id="contact" className="grid12 relative z-10 min-h-screen content-center py-24">
+        <div className="col-span-full md:col-start-4 md:col-span-6 text-center">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-line small mb-4">
             <ShieldCheck className="w-3.5 h-3.5" /> OPEN FOR RESEARCH & ENGINEERING
           </div>
-          <h2 className="text-3xl md:text-4xl font-extrabold mb-4 tracking-tight">Initiate Transmission</h2>
+          <h2 className="title mb-4 ">Initiate Transmission</h2>
 
-          <div className="flex flex-wrap justify-center gap-3.5 mb-8">
+          <div className="flex flex-wrap justify-center gap-4 mb-8">
             <a
               href="mailto:arjunpawar2007ap@gmail.com"
-              className="px-5 py-3 rounded-xl bg-cyan-500 text-black font-semibold hover:bg-cyan-400 transition-all flex items-center gap-2 shadow-lg shadow-cyan-500/20 text-sm"
+              className="btn btn-main"
             >
               <Mail className="w-4 h-4" /> Send Email
             </a>
@@ -396,15 +395,15 @@ export default function App() {
               href="https://www.linkedin.com/in/arjun-pawar-959177277/"
               target="_blank"
               rel="noreferrer"
-              className="px-5 py-3 rounded-xl border border-slate-700 bg-slate-900/70 hover:border-slate-500 hover:bg-slate-800 transition-all flex items-center gap-2 text-sm text-slate-200"
+              className="btn"
             >
-              <LinkedinIcon className="w-4 h-4 text-[#0077B5]" /> LinkedIn
+              <LinkedinIcon className="w-4 h-4" /> LinkedIn
             </a>
             <a
               href="https://github.com/arjunpawar2007ap-arch"
               target="_blank"
               rel="noreferrer"
-              className="px-5 py-3 rounded-xl border border-slate-700 bg-slate-900/70 hover:border-slate-500 hover:bg-slate-800 transition-all flex items-center gap-2 text-sm text-slate-200"
+              className="btn"
             >
               <GithubIcon className="w-4 h-4" /> GitHub
             </a>
